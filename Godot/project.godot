@@ -1,0 +1,14 @@
+config_version=5
+
+[application]
+config/name="Hcxmmx_TomAndJerry_Skin"
+
+[display]
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+
+[audio]
+driver/enable_input=false

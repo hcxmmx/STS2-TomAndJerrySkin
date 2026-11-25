@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cs text
+*.gd text
+*.json text
+*.md text
+*.ps1 text
+*.py text
+*.csproj text

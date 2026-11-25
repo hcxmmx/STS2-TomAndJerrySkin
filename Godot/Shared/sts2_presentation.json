@@ -1,0 +1,1844 @@
+{
+  "jerry": {
+    "idle": {
+      "clip": "jerry_idle",
+      "loop": true
+    },
+    "low_health_idle": {
+      "clip": "jerry_idle1",
+      "loop": true
+    },
+    "attack_groups": [
+      {
+        "id": "waltz",
+        "name": "一武 · 剑舞华尔兹 (3段)",
+        "stages": [
+          {
+            "label": "华尔兹1段",
+            "segments": [
+              {
+                "clip": "jerry_waltz1_skill",
+                "speed": 1.15,
+                "afterimage": true,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                    "anim": "jerry_waltz1_skill",
+                    "mount": "tx_guadian_1",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.15,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerJerry/Assets/Audio/skill_m_jerry_sword1.ogg"
+            ]
+          },
+          {
+            "label": "华尔兹2段",
+            "segments": [
+              {
+                "clip": "jerry_waltz2_skill",
+                "speed": 1.25,
+                "afterimage": true,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                    "anim": "jerry_waltz2_skill",
+                    "mount": "tx_guadian_1",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.25,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerJerry/Assets/Audio/skill_m_jerry_sword2.ogg"
+            ]
+          },
+          {
+            "label": "华尔兹3段",
+            "segments": [
+              {
+                "clip": "jerry_waltz3_skill",
+                "speed": 1.25,
+                "afterimage": true,
+                "petals": 10,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                    "anim": "jerry_waltz3_skill",
+                    "mount": "tx_guadian_1",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.25,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0
+                  },
+                  {
+                    "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                    "anim": "fencer_a3_luodiyan",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 0.42,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "behind": true,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerJerry/Assets/Audio/skill_m_jerry_sword3.ogg"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "parry_thrust",
+        "name": "单招 · 反击突刺 (二武)",
+        "stages": [
+          {
+            "label": "反击突刺",
+            "segments": [
+              {
+                "clip": "jerry_fanji_skill2",
+                "speed": 1.0,
+                "afterimage": true,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                    "anim": "jerry_fanji_skill2",
+                    "mount": "tx_guadian_1",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0
+                  },
+                  {
+                    "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                    "anim": "fencer_a3_jiasuyan",
+                    "mount": "actor_origin",
+                    "offset": [
+                      10,
+                      0
+                    ],
+                    "scale": 0.4,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "behind": true,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerJerry/Assets/Audio/skill_m_jiankeJarry_2_01.ogg",
+              "res://FencerJerry/Assets/Audio/skill_m_jiankeJarry_2_02.ogg",
+              "res://FencerJerry/Assets/Audio/skill_m_jiankeJarry_2_03.ogg"
+            ]
+          }
+        ]
+      }
+    ],
+    "cast": {
+      "label": "施法 Cast (投掷甩手)",
+      "segments": [
+        {
+          "clip": "jerry_throw",
+          "speed": 1.0
+        }
+      ],
+      "sfx": [
+        "res://FencerJerry/Assets/Audio/item_fly.ogg",
+        "res://FencerJerry/Assets/Audio/item_fly_02.ogg"
+      ]
+    },
+    "power_up_pool": [
+      {
+        "id": "apple",
+        "name": "剑与苹果 (1.67×)",
+        "segments": [
+          {
+            "clip": "jerry_apple_skill",
+            "speed": 1.67,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                "anim": "jerry_apple_skill",
+                "mount": "tx_guadian_1",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.67,
+                "loop": false,
+                "start": 0.0,
+                "end": -1.0
+              },
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.5,
+                "time_scale": 1.5,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/skill_m_jerry_eatApple_01.ogg",
+          "res://FencerJerry/Assets/Audio/skill_m_jerry_eatApple_02.ogg",
+          "res://FencerJerry/Assets/Audio/skill_m_jerry_eatApple_03.ogg"
+        ]
+      },
+      {
+        "id": "potion_caise",
+        "name": "喝彩色药水 (2.6×加速)",
+        "segments": [
+          {
+            "clip": "jerry_heyaoshui_caise",
+            "speed": 2.6,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.48,
+                "time_scale": 1.6,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/chara_m_Swordsman_drinkPotion.ogg"
+        ],
+        "sfx_pitch": 1.4
+      },
+      {
+        "id": "potion_hongse",
+        "name": "喝红色药水 (2.6×加速)",
+        "segments": [
+          {
+            "clip": "jerry_heyaoshui_hongse",
+            "speed": 2.6,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.48,
+                "time_scale": 1.6,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/chara_m_Swordsman_drinkPotion.ogg"
+        ],
+        "sfx_pitch": 1.4
+      },
+      {
+        "id": "potion_lanse",
+        "name": "喝蓝色药水 (2.6×加速)",
+        "segments": [
+          {
+            "clip": "jerry_heyaoshui_lanse",
+            "speed": 2.6,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.48,
+                "time_scale": 1.6,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/chara_m_Swordsman_drinkPotion.ogg"
+        ],
+        "sfx_pitch": 1.4
+      },
+      {
+        "id": "potion_lvjinse",
+        "name": "喝绿金药水 (2.6×加速)",
+        "segments": [
+          {
+            "clip": "jerry_heyaoshui_lvjinse",
+            "speed": 2.6,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.48,
+                "time_scale": 1.6,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/chara_m_Swordsman_drinkPotion.ogg"
+        ],
+        "sfx_pitch": 1.4
+      },
+      {
+        "id": "potion_lvse",
+        "name": "喝绿色药水 (2.6×加速)",
+        "segments": [
+          {
+            "clip": "jerry_heyaoshui_lvse",
+            "speed": 2.6,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.48,
+                "time_scale": 1.6,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/chara_m_Swordsman_drinkPotion.ogg"
+        ],
+        "sfx_pitch": 1.4
+      },
+      {
+        "id": "potion_yinbaise",
+        "name": "喝银白药水 (2.6×加速)",
+        "segments": [
+          {
+            "clip": "jerry_heyaoshui_yinbaise",
+            "speed": 2.6,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.48,
+                "time_scale": 1.6,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/chara_m_Swordsman_drinkPotion.ogg"
+        ],
+        "sfx_pitch": 1.4
+      },
+      {
+        "id": "eat_cake",
+        "name": "吃蛋糕 (3.2×加速)",
+        "segments": [
+          {
+            "clip": "jerry_eatcake",
+            "speed": 3.2,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.5,
+                "time_scale": 1.6,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/chara_m_Swordsman_eatCake.ogg"
+        ],
+        "sfx_pitch": 1.5
+      }
+    ],
+    "summon": {
+      "label": "召唤奥斯提 summonTrigger (举剑指挥切片)",
+      "segments": [
+        {
+          "clip": "jerry_waltz2_skill",
+          "start": 0.25,
+          "end": 0.5,
+          "speed": 0.85,
+          "petals": 8,
+          "crest_pulse": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+              "anim": "jerry_waltz2_skill",
+              "mount": "tx_guadian_1",
+              "offset": [
+                0,
+                0
+              ],
+              "scale": 1.0,
+              "time_scale": 0.85,
+              "loop": false,
+              "start": 0.25,
+              "end": 0.5
+            },
+            {
+              "bundle": "res://FencerJerry/Assets/Vfx/common/",
+              "anim": "fencer_a3_jinengchufa",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                -50
+              ],
+              "scale": 0.48,
+              "time_scale": 1.6,
+              "loop": false,
+              "behind": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerJerry/Assets/Audio/skill_m_jerry_sword2.ogg"
+      ]
+    },
+    "block": {
+      "label": "满格挡挡伤 (二武举剑格挡)",
+      "segments": [
+        {
+          "clip": "jerry_fanji_skill1",
+          "speed": 1.0,
+          "loop": true,
+          "hold_duration": 0.5,
+          "halo_flare": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+              "anim": "jerry_fanji_skill1",
+              "mount": "tx_guadian_1",
+              "offset": [
+                0,
+                0
+              ],
+              "scale": 1.0,
+              "time_scale": 1.0,
+              "loop": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerJerry/Assets/Audio/skill_m_jiankeJarry_1_01.ogg",
+        "res://FencerJerry/Assets/Audio/skill_m_jiankeJarry_1_02.ogg",
+        "res://FencerJerry/Assets/Audio/skill_m_jiankeJarry_1_03.ogg"
+      ]
+    },
+    "hit": {
+      "label": "受击 Hit (hita_1)",
+      "segments": [
+        {
+          "clip": "jerry_hita_1",
+          "speed": 1.0,
+          "vfx": [
+            {
+              "bundle": "res://FencerJerry/Assets/Vfx/common/",
+              "anim": "fencer_a3_xuanyun",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                -75
+              ],
+              "scale": 0.42,
+              "time_scale": 1.0,
+              "loop": false,
+              "behind": false,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerJerry/Assets/Audio/act_mouse_hit.ogg",
+        "res://FencerJerry/Assets/Audio/act_mouse_hit_02.ogg",
+        "res://FencerJerry/Assets/Audio/act_mouse_hit_03.ogg"
+      ]
+    },
+    "dead": {
+      "label": "死亡 Dead (倒地→保持)",
+      "segments": [
+        {
+          "clip": "jerry_daodi1",
+          "speed": 1.0
+        },
+        {
+          "clip": "jerry_daodi2",
+          "speed": 1.0,
+          "loop": true,
+          "stay": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerJerry/Assets/Vfx/common/",
+              "anim": "fencer_a3_xuanyun",
+              "mount": "actor_origin",
+              "offset": [
+                -10,
+                -45
+              ],
+              "scale": 0.4,
+              "time_scale": 1.0,
+              "loop": true,
+              "behind": false,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerJerry/Assets/Audio/m_jerry_fall_down_01.ogg",
+        "res://FencerJerry/Assets/Audio/m_jerry_fall_down_02.ogg"
+      ]
+    },
+    "revive": {
+      "label": "复活 Revive (倒地起身)",
+      "segments": [
+        {
+          "clip": "jerry_daodi4",
+          "speed": 1.0,
+          "crest_pulse": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerJerry/Assets/Vfx/common/",
+              "anim": "fencer_a3_jinengchufa",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                -55
+              ],
+              "scale": 0.48,
+              "time_scale": 1.4,
+              "loop": false,
+              "behind": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": []
+    },
+    "victory": {
+      "label": "胜利 Victory",
+      "segments": [
+        {
+          "clip": "jerry_push_cheese_success",
+          "speed": 1.0,
+          "petals": 16,
+          "crest_pulse": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerJerry/Assets/Vfx/common/",
+              "anim": "fencer_a3_luodiyan",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                0
+              ],
+              "scale": 0.42,
+              "time_scale": 1.0,
+              "loop": false,
+              "behind": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerJerry/Assets/Audio/m_jerry_cheers.ogg"
+      ]
+    }
+  },
+  "tom": {
+    "idle": {
+      "clip": "fencer_tom_idle",
+      "loop": true
+    },
+    "attack_poke": {
+      "label": "轻击 attack_poke (普攻挥剑)",
+      "segments": [
+        {
+          "clip": "fencer_tom_attack",
+          "speed": 1.0,
+          "vfx": [
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/skill/",
+              "anim": "fencer_tom_attack01",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                0
+              ],
+              "scale": 1.0,
+              "time_scale": 1.0,
+              "loop": false,
+              "start": 0.0,
+              "end": -1.0,
+              "tint": [
+                1.3,
+                1.22,
+                1.04,
+                1.0
+              ]
+            },
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/skill/",
+              "anim": "fencer_tom_hit01",
+              "mount": "actor_origin",
+              "offset": [
+                65,
+                -20
+              ],
+              "scale": 1.0,
+              "time_scale": 1.0,
+              "loop": false,
+              "start": 0.0,
+              "end": -1.0,
+              "tint": [
+                1.22,
+                1.15,
+                1.04,
+                1.0
+              ]
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerTom/Assets/Audio/act_cat_atk.ogg",
+        "res://FencerTom/Assets/Audio/act_cat_atk_02.ogg",
+        "res://FencerTom/Assets/Audio/act_cat_atk_03.ogg"
+      ]
+    },
+    "attack_groups": [
+      {
+        "id": "basic_slash",
+        "name": "单招 · 普攻挥剑",
+        "stages": [
+          {
+            "label": "普攻挥剑",
+            "segments": [
+              {
+                "clip": "fencer_tom_attack",
+                "speed": 1.0,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_attack01",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.3,
+                      1.22,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_hit01",
+                    "mount": "actor_origin",
+                    "offset": [
+                      65,
+                      -20
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.22,
+                      1.15,
+                      1.04,
+                      1.0
+                    ]
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/act_cat_atk.ogg",
+              "res://FencerTom/Assets/Audio/act_cat_atk_02.ogg",
+              "res://FencerTom/Assets/Audio/act_cat_atk_03.ogg"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shield_counter",
+        "name": "单招 · 剑盾弹反斩 (拆出)",
+        "stages": [
+          {
+            "label": "剑盾弹反斩",
+            "segments": [
+              {
+                "clip": "fencer_tom_fangyu_skill",
+                "speed": 1.0,
+                "halo_flare": true,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_dunfan01",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.3,
+                      1.22,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_hit02",
+                    "mount": "actor_origin",
+                    "offset": [
+                      65,
+                      -20
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.22,
+                      1.15,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/common/",
+                    "anim": "fencer_tom_a1_jinengchufa",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      -95
+                    ],
+                    "scale": 0.82,
+                    "time_scale": 1.35,
+                    "loop": false,
+                    "behind": true,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_sill_tom_jianke__sword_atk.ogg",
+              "res://FencerTom/Assets/Audio/sfx_sill_tom_jianke__sword_atk_02.ogg",
+              "res://FencerTom/Assets/Audio/sfx_sill_tom_jianke__sword_atk_03.ogg"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "whirl_dance",
+        "name": "二武 · 旋刃剑舞 (3击含4+5复合加速)",
+        "stages": [
+          {
+            "label": "旋刃1 · 旋风斩",
+            "segments": [
+              {
+                "clip": "fencer_tom_kungfu_skill2_2",
+                "speed": 1.15,
+                "petals": 6,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_xuanfeng",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.15,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.28,
+                      1.2,
+                      1.04,
+                      1.0
+                    ]
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/skill_c_tom_erwu_xuanzhuan.ogg",
+              "res://FencerTom/Assets/Audio/skill_c_tom_erwu_xuanzhuan_02.ogg",
+              "res://FencerTom/Assets/Audio/skill_c_tom_erwu_xuanzhuan_03.ogg"
+            ]
+          },
+          {
+            "label": "旋刃2 · 插地AOE",
+            "segments": [
+              {
+                "clip": "fencer_tom_kungfu_skill2_3",
+                "speed": 1.05,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_chadi",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.05,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.28,
+                      1.2,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/common/",
+                    "anim": "fencer_tom_a1_luodiyan",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 0.8,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "behind": true,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/skill_c_tom_erwu_chajian.ogg",
+              "res://FencerTom/Assets/Audio/skill_c_tom_erwu_chajian_02.ogg",
+              "res://FencerTom/Assets/Audio/skill_c_tom_erwu_chajian_03.ogg"
+            ]
+          },
+          {
+            "label": "旋刃3 · 跃起+下劈(4+5加速)",
+            "segments": [
+              {
+                "clip": "fencer_tom_kungfu_skill2_4",
+                "speed": 1.55
+              },
+              {
+                "clip": "fencer_tom_kungfu_skill2_5",
+                "speed": 1.45,
+                "petals": 10,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_huijian",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.45,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.32,
+                      1.24,
+                      1.05,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_hit02",
+                    "mount": "actor_origin",
+                    "offset": [
+                      65,
+                      -20
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.25,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.22,
+                      1.15,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/common/",
+                    "anim": "fencer_tom_a1_luodiyan",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 0.8,
+                    "time_scale": 1.2,
+                    "loop": false,
+                    "behind": true,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ],
+                "sfx": [
+                  "res://FencerTom/Assets/Audio/skill_c_tom_erwu_pz.ogg",
+                  "res://FencerTom/Assets/Audio/skill_c_tom_erwu_pz_02.ogg",
+                  "res://FencerTom/Assets/Audio/skill_c_tom_erwu_pz_03.ogg"
+                ]
+              }
+            ],
+            "sfx": []
+          }
+        ]
+      },
+      {
+        "id": "knight_fencing",
+        "name": "主动 · 骑士连斩 (4段动画组)",
+        "stages": [
+          {
+            "label": "连斩1 · 冲锋",
+            "segments": [
+              {
+                "clip": "fencer_tom_gongji_skill1",
+                "speed": 1.0,
+                "loop": true,
+                "hold_duration": 1.25,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_skill1",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": true,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.28,
+                      1.2,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/common/",
+                    "anim": "fencer_tom_a1_jiasuyan",
+                    "mount": "actor_origin",
+                    "offset": [
+                      15,
+                      -5
+                    ],
+                    "scale": 0.72,
+                    "time_scale": 1.0,
+                    "loop": true,
+                    "behind": true,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_1.ogg"
+            ]
+          },
+          {
+            "label": "连斩2 · 上挑",
+            "segments": [
+              {
+                "clip": "fencer_tom_gongji_skill2",
+                "speed": 1.1,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_skill2",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.1,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.3,
+                      1.22,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_hit03",
+                    "mount": "actor_origin",
+                    "offset": [
+                      40,
+                      -10
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.1,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.22,
+                      1.15,
+                      1.04,
+                      1.0
+                    ]
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_2.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_2_02.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_2_03.ogg"
+            ]
+          },
+          {
+            "label": "连斩3 · 隐身残影狂斩",
+            "segments": [
+              {
+                "clip": "fencer_tom_gongji_skill5_1",
+                "speed": 1.0,
+                "loop": true,
+                "hold_duration": 0.85,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_skill4",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.3,
+                      1.22,
+                      1.04,
+                      1.0
+                    ]
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_4.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_4_02.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_4_03.ogg"
+            ]
+          },
+          {
+            "label": "连斩4 · 落地收刀光波",
+            "segments": [
+              {
+                "clip": "fencer_tom_gongji_skill6",
+                "speed": 1.0,
+                "petals": 12,
+                "vfx": [
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_skill5",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.32,
+                      1.24,
+                      1.05,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                    "anim": "fencer_tom_hit02",
+                    "mount": "actor_origin",
+                    "offset": [
+                      65,
+                      -20
+                    ],
+                    "scale": 1.0,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "start": 0.0,
+                    "end": -1.0,
+                    "tint": [
+                      1.22,
+                      1.15,
+                      1.04,
+                      1.0
+                    ]
+                  },
+                  {
+                    "bundle": "res://FencerTom/Assets/Vfx/common/",
+                    "anim": "fencer_tom_a1_luodiyan",
+                    "mount": "actor_origin",
+                    "offset": [
+                      0,
+                      0
+                    ],
+                    "scale": 0.78,
+                    "time_scale": 1.0,
+                    "loop": false,
+                    "behind": true,
+                    "start": 0.0,
+                    "end": -1.0
+                  }
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_5.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_5_02.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_5_03.ogg"
+            ]
+          }
+        ]
+      }
+    ],
+    "hit": {
+      "label": "承伤/格挡/施法 (举剑护盾)",
+      "segments": [
+        {
+          "clip": "fencer_tom_fangyu_skill_idle",
+          "speed": 1.0,
+          "loop": true,
+          "hold_duration": 0.55,
+          "halo_flare": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/skill/",
+              "anim": "fencer_tom_hudun",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                0
+              ],
+              "scale": 1.0,
+              "time_scale": 1.0,
+              "loop": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerTom/Assets/Audio/sfx_sill_tom_jianke__sword_hold.ogg"
+      ]
+    },
+    "block": {
+      "label": "满格挡护盾",
+      "segments": [
+        {
+          "clip": "fencer_tom_fangyu_skill_idle",
+          "speed": 1.0,
+          "loop": true,
+          "hold_duration": 0.55,
+          "halo_flare": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/skill/",
+              "anim": "fencer_tom_hudun",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                0
+              ],
+              "scale": 1.0,
+              "time_scale": 1.0,
+              "loop": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerTom/Assets/Audio/sfx_sill_tom_jianke__sword_hold.ogg"
+      ]
+    },
+    "dead": {
+      "label": "阵亡 Dead (dizzy1→2倒地)",
+      "segments": [
+        {
+          "clip": "fencer_tom_dizzy_1",
+          "speed": 1.0,
+          "vfx": [
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/common/",
+              "anim": "fencer_tom_a1_xuanyun",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                -145
+              ],
+              "scale": 0.65,
+              "time_scale": 1.0,
+              "loop": false,
+              "behind": false,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        },
+        {
+          "clip": "fencer_tom_dizzy_2",
+          "speed": 1.0,
+          "loop": true,
+          "stay": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/common/",
+              "anim": "fencer_tom_a1_xuanyun",
+              "mount": "actor_origin",
+              "offset": [
+                15,
+                -100
+              ],
+              "scale": 0.65,
+              "time_scale": 1.0,
+              "loop": true,
+              "behind": false,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerTom/Assets/Audio/act_cat_hit_dizzy.ogg",
+        "res://FencerTom/Assets/Audio/act_cat_hit_dizzy_02.ogg",
+        "res://FencerTom/Assets/Audio/act_cat_hit_dizzy_03.ogg"
+      ]
+    },
+    "revive": {
+      "label": "重召复活 Revive (dizzy_3起身)",
+      "segments": [
+        {
+          "clip": "fencer_tom_dizzy_3",
+          "speed": 1.15,
+          "petals": 10,
+          "crest_pulse": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/common/",
+              "anim": "fencer_tom_a1_jinengchufa",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                -95
+              ],
+              "scale": 0.82,
+              "time_scale": 1.35,
+              "loop": false,
+              "behind": true,
+              "start": 0.0,
+              "end": -1.0
+            },
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/common/",
+              "anim": "fencer_tom_a1_luodiyan",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                0
+              ],
+              "scale": 0.75,
+              "time_scale": 1.0,
+              "loop": false,
+              "behind": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": [
+        "res://FencerTom/Assets/Audio/c_tom_boost.ogg"
+      ]
+    },
+    "victory": {
+      "label": "胜利协同谢幕 Victory",
+      "segments": [
+        {
+          "clip": "fencer_tom_idle_bf",
+          "speed": 1.0,
+          "petals": 16,
+          "crest_pulse": true,
+          "vfx": [
+            {
+              "bundle": "res://FencerTom/Assets/Vfx/common/",
+              "anim": "fencer_tom_a1_jinengchufa",
+              "mount": "actor_origin",
+              "offset": [
+                0,
+                -95
+              ],
+              "scale": 0.8,
+              "time_scale": 1.2,
+              "loop": false,
+              "behind": true,
+              "start": 0.0,
+              "end": -1.0
+            }
+          ]
+        }
+      ],
+      "sfx": []
+    }
+  },
+  "intros": [
+    {
+      "id": "intro_run",
+      "name": "入场A · 双骑奔跑入场",
+      "jerry": {
+        "offset": [
+          -420,
+          0
+        ],
+        "move_duration": 0.75,
+        "segments": [
+          {
+            "clip": "jerry_run",
+            "speed": 1.2,
+            "loop": true,
+            "hold_duration": 0.75,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jiasuyan",
+                "mount": "actor_origin",
+                "offset": [
+                  10,
+                  0
+                ],
+                "scale": 0.4,
+                "time_scale": 1.0,
+                "loop": true,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerJerry/Assets/Audio/m_jerry_footsteps_loop.ogg"
+        ]
+      },
+      "tom": {
+        "offset": [
+          -420,
+          0
+        ],
+        "move_duration": 0.75,
+        "segments": [
+          {
+            "clip": "fencer_tom_run",
+            "speed": 1.2,
+            "loop": true,
+            "hold_duration": 0.75,
+            "vfx": [
+              {
+                "bundle": "res://FencerTom/Assets/Vfx/common/",
+                "anim": "fencer_tom_a1_jiasuyan",
+                "mount": "actor_origin",
+                "offset": [
+                  15,
+                  -5
+                ],
+                "scale": 0.72,
+                "time_scale": 1.0,
+                "loop": true,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ]
+          }
+        ],
+        "sfx": [
+          "res://FencerTom/Assets/Audio/c_animation_footstep_01.ogg"
+        ]
+      }
+    },
+    {
+      "id": "intro_dash_salute",
+      "name": "入场B · 突进亮剑合击",
+      "jerry": {
+        "offset": [
+          -360,
+          0
+        ],
+        "move_duration": 0.6,
+        "segments": [
+          {
+            "clip": "jerry_fanji_skill3",
+            "speed": 1.1,
+            "loop": true,
+            "hold_duration": 0.6,
+            "afterimage": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                "anim": "jerry_fanji_skill3",
+                "mount": "tx_guadian_1",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.1,
+                "loop": true,
+                "start": 0.0,
+                "end": -1.0
+              },
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jiasuyan",
+                "mount": "actor_origin",
+                "offset": [
+                  10,
+                  0
+                ],
+                "scale": 0.4,
+                "time_scale": 1.0,
+                "loop": true,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ],
+            "sfx": [
+              "res://FencerJerry/Assets/Audio/skill_m_jiankeJarry_3_01.ogg"
+            ]
+          },
+          {
+            "clip": "jerry_waltz3_skill",
+            "speed": 1.25,
+            "afterimage": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                "anim": "jerry_waltz3_skill",
+                "mount": "tx_guadian_1",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.25,
+                "loop": false,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ],
+            "sfx": [
+              "res://FencerJerry/Assets/Audio/skill_m_jerry_sword3.ogg"
+            ]
+          }
+        ]
+      },
+      "tom": {
+        "offset": [
+          -360,
+          0
+        ],
+        "move_duration": 0.65,
+        "segments": [
+          {
+            "clip": "fencer_tom_kungfu_skill2_2",
+            "speed": 1.35,
+            "hold_duration": 0.65,
+            "vfx": [
+              {
+                "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                "anim": "fencer_tom_xuanfeng",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.35,
+                "loop": false,
+                "start": 0.0,
+                "end": -1.0,
+                "tint": [
+                  1.28,
+                  1.2,
+                  1.04,
+                  1.0
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/skill_c_tom_erwu_xuanzhuan.ogg"
+            ]
+          },
+          {
+            "clip": "fencer_tom_gongji_skill6",
+            "speed": 1.0,
+            "petals": 10,
+            "vfx": [
+              {
+                "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                "anim": "fencer_tom_skill5",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.0,
+                "loop": false,
+                "start": 0.0,
+                "end": -1.0,
+                "tint": [
+                  1.32,
+                  1.24,
+                  1.05,
+                  1.0
+                ]
+              },
+              {
+                "bundle": "res://FencerTom/Assets/Vfx/common/",
+                "anim": "fencer_tom_a1_luodiyan",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 0.78,
+                "time_scale": 1.0,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_5.ogg"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro_drop_apple",
+      "name": "入场C · 狂斩落地×吃苹果",
+      "jerry": {
+        "offset": [
+          0,
+          0
+        ],
+        "move_duration": 0.0,
+        "segments": [
+          {
+            "clip": "jerry_apple_skill",
+            "speed": 1.67,
+            "petals": 8,
+            "halo_flare": true,
+            "vfx": [
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/skill/",
+                "anim": "jerry_apple_skill",
+                "mount": "tx_guadian_1",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.67,
+                "loop": false,
+                "start": 0.0,
+                "end": -1.0
+              },
+              {
+                "bundle": "res://FencerJerry/Assets/Vfx/common/",
+                "anim": "fencer_a3_jinengchufa",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  -55
+                ],
+                "scale": 0.5,
+                "time_scale": 1.5,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ],
+            "sfx": [
+              "res://FencerJerry/Assets/Audio/skill_m_jerry_eatApple_01.ogg"
+            ]
+          }
+        ]
+      },
+      "tom": {
+        "offset": [
+          0,
+          0
+        ],
+        "move_duration": 0.0,
+        "segments": [
+          {
+            "clip": "fencer_tom_gongji_skill5_1",
+            "speed": 1.0,
+            "loop": true,
+            "hold_duration": 0.85,
+            "vfx": [
+              {
+                "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                "anim": "fencer_tom_skill4",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.0,
+                "loop": false,
+                "start": 0.0,
+                "end": -1.0,
+                "tint": [
+                  1.3,
+                  1.22,
+                  1.04,
+                  1.0
+                ]
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_4.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_4_02.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_4_03.ogg"
+            ]
+          },
+          {
+            "clip": "fencer_tom_gongji_skill6",
+            "speed": 1.0,
+            "petals": 12,
+            "vfx": [
+              {
+                "bundle": "res://FencerTom/Assets/Vfx/skill/",
+                "anim": "fencer_tom_skill5",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 1.0,
+                "time_scale": 1.0,
+                "loop": false,
+                "start": 0.0,
+                "end": -1.0,
+                "tint": [
+                  1.32,
+                  1.24,
+                  1.05,
+                  1.0
+                ]
+              },
+              {
+                "bundle": "res://FencerTom/Assets/Vfx/common/",
+                "anim": "fencer_tom_a1_luodiyan",
+                "mount": "actor_origin",
+                "offset": [
+                  0,
+                  0
+                ],
+                "scale": 0.78,
+                "time_scale": 1.0,
+                "loop": false,
+                "behind": true,
+                "start": 0.0,
+                "end": -1.0
+              }
+            ],
+            "sfx": [
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_5.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_5_02.ogg",
+              "res://FencerTom/Assets/Audio/sfx_skill_tom_jianke_5_03.ogg"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
