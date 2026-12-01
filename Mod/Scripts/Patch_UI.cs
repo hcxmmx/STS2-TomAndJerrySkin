@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using MegaCrit.sts2.Core.Nodes.TopBar;
@@ -14,25 +17,69 @@ internal static class TomJerrySelectBackground
 {
     public const string BgRootName = "TomJerry_SelectBgRoot";
 
+    internal static Type? BlitzScreenType => AccessTools.TypeByName("MegaCrit.Sts2.Core.Nodes.Screens.Blitz.NBlitzScreen");
+    internal static Type? DreadScreenType => AccessTools.TypeByName("MegaCrit.Sts2.Core.Nodes.Screens.Dread.NDreadScreen");
+
+    internal static CharacterModel ResolveDreadCharacter(Control screen, CharacterModel requested)
+    {
+        if (!string.Equals(requested.Id.Entry, "ROTATING_CHARACTER", StringComparison.OrdinalIgnoreCase))
+            return requested;
+        var t = Traverse.Create(screen);
+        return t.Field("_rotatingDisplayCharacterOverride").GetValue<CharacterModel>()
+            ?? t.Field("_rotatingCharacter").GetValue<CharacterModel>()
+            ?? requested;
+    }
+
+    internal static void ApplyDreadName(Control dreadScreen, CharacterModel requestedModel, string customName)
+    {
+        try
+        {
+            var nameText = Traverse.Create(dreadScreen).Field("_nameText").GetValue();
+            if (nameText == null) return;
+            string displayText = customName;
+            if (string.Equals(requestedModel.Id.Entry, "ROTATING_CHARACTER", StringComparison.OrdinalIgnoreCase))
+            {
+                var loc = new LocString("main_menu_ui", "DREAD_ROTATION_CHARACTER");
+                loc.Add("CharacterName", customName);
+                displayText = loc.GetFormattedText();
+            }
+            string upper = displayText.ToUpper();
+            var nt = Traverse.Create(nameText);
+            var nameLabel = nt.Field("_nameLabel").GetValue<RichTextLabel>();
+            var shadowLabel = nt.Field("_shadowLabel").GetValue<RichTextLabel>();
+            if (nameLabel == null || shadowLabel == null) return;
+            var nameEffect = nt.Field("_nameEffect").GetValue();
+            if (nameEffect != null)
+            {
+                var font = nameLabel.GetThemeFont(new StringName("normal_font"), "RichTextLabel");
+                var fontSize = nameLabel.GetThemeFontSize(new StringName("normal_font_size"), "RichTextLabel");
+                float center = nt.Method("GetTextCenterGlyphIndex", new object[] { upper, font, fontSize }).GetValue<float>();
+                Traverse.Create(nameEffect).Property("CenterCharacter").SetValue(center);
+            }
+            string banner = "[ancient_banner]" + upper + "[/ancient_banner]";
+            nameLabel.Text = banner;
+            shadowLabel.Text = banner;
+        }
+        catch (Exception ex) { GD.PushWarning($"[TomJerry] DreadName: {ex.Message}"); }
+    }
+
     public static void HideFromHost(Control? bgContainer)
     {
-        var host = bgContainer?.GetParent<Control>();
+        Node? host = bgContainer?.GetParent();
         var stage = host?.GetNodeOrNull<Control>(BgRootName);
-        if (stage != null)
+        if (stage != null && stage.Visible)
         {
             stage.Call("activate", false);
             stage.Hide();
+            bgContainer?.Show();
         }
-        bgContainer?.Show();
     }
 
     public static void ApplyToHost(Control? bgContainer, bool playSfx = false)
     {
         if (bgContainer == null) return;
 
-        var host = bgContainer.GetParent<Control>() ?? bgContainer;
-        bgContainer.Hide();
-        host.GetNodeOrNull<CanvasItem>("StaticBg")?.Hide();
+        Node host = bgContainer.GetParent() ?? bgContainer;
 
         var stage = host.GetNodeOrNull<Control>(BgRootName);
         if (stage == null)
@@ -54,6 +101,9 @@ internal static class TomJerrySelectBackground
             stage.Name = BgRootName;
             host.AddChild(stage);
         }
+
+        bgContainer.Hide();
+        host.GetNodeOrNull<CanvasItem>("StaticBg")?.Hide();
 
         stage.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         if (!ReferenceEquals(host, bgContainer))
@@ -87,10 +137,21 @@ internal static class TomJerrySelectBackground
     }
 }
 
-[HarmonyPatch(typeof(NCharacterSelectScreen), "SelectCharacter")]
+[HarmonyPatch]
 internal static class NCharacterSelectScreen_SelectCharacter_Patch
 {
-    public static void ApplyCharacterSelectVisuals(NCharacterSelectScreen screen, CharacterModel? characterModel, bool playSfx)
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        var standard = AccessTools.DeclaredMethod(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.SelectCharacter));
+        if (standard != null) yield return standard;
+        if (TomJerrySelectBackground.BlitzScreenType is { } blitzType)
+        {
+            var blitz = AccessTools.DeclaredMethod(blitzType, "SelectCharacter");
+            if (blitz != null) yield return blitz;
+        }
+    }
+
+    public static void ApplyCharacterSelectVisuals(Control screen, CharacterModel? characterModel, bool playSfx)
     {
         var entryName = TomJerryGlobals.GetCharacterEntry(characterModel);
         var instanceTraverse = Traverse.Create(screen);
@@ -102,6 +163,7 @@ internal static class NCharacterSelectScreen_SelectCharacter_Patch
             return;
         }
 
+        TomJerryGlobals.EnsureWarmupStarted(screen);
         TomJerrySelectBackground.ApplyToHost(bgContainer, playSfx);
 
         var nameLabel = instanceTraverse.Field("_name").GetValue();
@@ -113,43 +175,125 @@ internal static class NCharacterSelectScreen_SelectCharacter_Patch
             descLabel.Text = TomJerryGlobals.CharacterDescription;
     }
 
-    private static void Postfix(NCharacterSelectScreen __instance, object[] __args)
+    private static void Postfix(Control __instance, object[] __args)
     {
-        var characterModel = __args.OfType<CharacterModel>().FirstOrDefault()
-            ?? __args.OfType<NCharacterSelectButton>().FirstOrDefault()?.Character;
+        SkinChangerCompat.EnsurePreviewPatchApplied();
+        var button = __args.OfType<NCharacterSelectButton>().FirstOrDefault();
+        if (button is { IsLocked: true } or { IsRandom: true })
+        {
+            TomJerrySelectBackground.HideFromHost(Traverse.Create(__instance).Field("_bgContainer").GetValue<Control>());
+            return;
+        }
+        var characterModel = __args.OfType<CharacterModel>().FirstOrDefault() ?? button?.Character;
         ApplyCharacterSelectVisuals(__instance, characterModel, true);
     }
 }
 
-[HarmonyPatch(typeof(NCharacterSelectScreen), "DoRandomCharacterChange")]
+[HarmonyPatch]
 internal static class NCharacterSelectScreen_DoRandomCharacterChange_Patch
 {
-    private static bool Prepare() =>
-        AccessTools.DeclaredMethod(typeof(NCharacterSelectScreen), "DoRandomCharacterChange") != null;
+    private static bool Prepare() => TargetMethods().Any();
 
-    private static void Postfix(NCharacterSelectScreen __instance, Player __0, ref Task __result)
+    private static IEnumerable<MethodBase> TargetMethods()
     {
-        __result = RefreshAfter(__result, __instance, __0);
+        var standard = AccessTools.DeclaredMethod(typeof(NCharacterSelectScreen), "DoRandomCharacterChange");
+        if (standard != null) yield return standard;
+        if (TomJerrySelectBackground.BlitzScreenType is { } blitzType)
+        {
+            var blitz = AccessTools.DeclaredMethod(blitzType, "DoRandomCharacterChange");
+            if (blitz != null) yield return blitz;
+        }
     }
 
-    private static async Task RefreshAfter(Task originalTask, NCharacterSelectScreen screen, Player? player)
+    private static void Postfix(Control __instance, Player __0)
     {
-        await originalTask;
-        if (GodotObject.IsInstanceValid(screen) && screen.IsInsideTree())
-            NCharacterSelectScreen_SelectCharacter_Patch.ApplyCharacterSelectVisuals(screen, player?.Character, true);
+        if (GodotObject.IsInstanceValid(__instance) && __instance.IsInsideTree() && __0 != null)
+            NCharacterSelectScreen_SelectCharacter_Patch.ApplyCharacterSelectVisuals(__instance, __0.Character, true);
     }
 }
 
-[HarmonyPatch(typeof(NCharacterSelectScreen), "OnLocalCharacterChangedForRandom")]
+[HarmonyPatch]
 internal static class NCharacterSelectScreen_OnLocalCharacterChangedForRandom_Patch
 {
-    private static bool Prepare() =>
-        AccessTools.DeclaredMethod(typeof(NCharacterSelectScreen), "OnLocalCharacterChangedForRandom") != null;
+    private static bool Prepare() => TargetMethods().Any();
 
-    private static void Postfix(NCharacterSelectScreen __instance, CharacterModel characterModel)
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        var standard = AccessTools.DeclaredMethod(typeof(NCharacterSelectScreen), "OnLocalCharacterChangedForRandom");
+        if (standard != null) yield return standard;
+        if (TomJerrySelectBackground.BlitzScreenType is { } blitzType)
+        {
+            var blitz = AccessTools.DeclaredMethod(blitzType, "OnLocalCharacterChangedForRandom");
+            if (blitz != null) yield return blitz;
+        }
+    }
+
+    private static void Postfix(Control __instance, CharacterModel characterModel)
     {
         if (GodotObject.IsInstanceValid(__instance) && __instance.IsInsideTree())
             NCharacterSelectScreen_SelectCharacter_Patch.ApplyCharacterSelectVisuals(__instance, characterModel, true);
+    }
+}
+
+[HarmonyPatch]
+internal static class NDreadScreen_SetSelectedCharacterVisuals_Patch
+{
+    private static bool Prepare() => TargetMethod() != null;
+
+    private static MethodBase? TargetMethod() =>
+        TomJerrySelectBackground.DreadScreenType is { } t
+            ? AccessTools.DeclaredMethod(t, "SetSelectedCharacterVisuals", new[] { typeof(CharacterModel) })
+            : null;
+
+    private static void Prefix(Control __instance)
+    {
+        SkinChangerCompat.EnsurePreviewPatchApplied();
+        var bgContainer = Traverse.Create(__instance).Field("_bgContainer").GetValue<Control>();
+        TomJerrySelectBackground.HideFromHost(bgContainer);
+    }
+
+    private static void Postfix(Control __instance, CharacterModel __0)
+    {
+        var effective = TomJerrySelectBackground.ResolveDreadCharacter(__instance, __0);
+        var entryName = TomJerryGlobals.GetCharacterEntry(effective);
+        var bgContainer = Traverse.Create(__instance).Field("_bgContainer").GetValue<Control>();
+        if (!string.Equals(entryName, TomJerryGlobals.TargetCharacterId, StringComparison.OrdinalIgnoreCase))
+        {
+            TomJerrySelectBackground.HideFromHost(bgContainer);
+            return;
+        }
+
+        TomJerrySelectBackground.ApplyToHost(bgContainer, playSfx: false);
+        TomJerrySelectBackground.ApplyDreadName(__instance, __0, TomJerryGlobals.CharacterDisplayName);
+    }
+}
+
+[HarmonyPatch]
+internal static class NSelectScreens_OnSubmenuClosed_Patch
+{
+    private static bool Prepare() => TargetMethods().Any();
+
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        var standard = AccessTools.DeclaredMethod(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.OnSubmenuClosed));
+        if (standard != null) yield return standard;
+        if (TomJerrySelectBackground.BlitzScreenType is { } blitzType)
+        {
+            var blitz = AccessTools.DeclaredMethod(blitzType, "OnSubmenuClosed");
+            if (blitz != null) yield return blitz;
+        }
+        if (TomJerrySelectBackground.DreadScreenType is { } dreadType)
+        {
+            var dread = AccessTools.DeclaredMethod(dreadType, "OnSubmenuClosed");
+            if (dread != null) yield return dread;
+        }
+    }
+
+    private static void Prefix(Control __instance)
+    {
+        SkinChangerCompat.EnsurePreviewPatchApplied();
+        var bgContainer = Traverse.Create(__instance).Field("_bgContainer").GetValue<Control>();
+        TomJerrySelectBackground.HideFromHost(bgContainer);
     }
 }
 

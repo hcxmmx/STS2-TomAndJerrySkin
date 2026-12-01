@@ -3,7 +3,7 @@
   "name": "Tom & Jerry - Fencer Skin / 猫和老鼠 - 剑客皮肤",
   "author": "hcxmmx",
   "description": "将亡灵契约师与奥斯提替换为《猫和老鼠》手游的剑客杰瑞（无冕战神）与剑客汤姆（骑士精神），包含 3S 选人交互舞台、全套技能特效与原版音效、连招动画组、双人开场入场、商店/假商人/篝火双人待机、战斗微物理反馈与待机剑刃寒芒。\n\nReplaces The Necrobinder and Osty with Fencer Jerry (Uncrowned War God) and Fencer Tom (Chivalry Spirit), featuring an interactive 3S character-select stage, full skill VFX & original SFX, combo attack chains, dual combat intros, merchant/campfire idle animations, micro-physics feedback, and idle blade glints.",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "has_pck": true,
   "has_dll": true,
   "dependencies": [],

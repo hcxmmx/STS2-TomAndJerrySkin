@@ -4,7 +4,7 @@
 
 A cosmetic skin mod for *Slay the Spire 2* that replaces **The Necrobinder** with **Fencer Jerry (Uncrowned War God)** and **Osty** with **Fencer Tom (Chivalry Spirit)** from *Tom and Jerry: Chase*. Purely visual & audio — no changes to cards, stats, RNG, or gameplay.
 
-- **当前版本 / Version**: `v1.0.0`
+- **当前版本 / Version**: `v1.0.2`
 - **已测试游戏版本 / Tested STS2 Builds**: `v0.111` – `v0.114`（含正式版与测试分支）
 - **Mod ID**: `Hcxmmx_TomAndJerry_Skin` (`affects_gameplay: false`)
 - **制作 / Author**: Hcxmmx（开发过程使用 AI 辅助进行资源研究、代码编写与问题排查 / *AI-assisted development*）
@@ -25,7 +25,7 @@ A cosmetic skin mod for *Slay the Spire 2* that replaces **The Necrobinder** wit
 ## 下载与安装 / Download & Install
 
 1. **Steam 创意工坊（推荐）**：[创意工坊条目 #3845211404](https://steamcommunity.com/sharedfiles/filedetails/?id=3845211404)（订阅后在游戏模组列表启用即可）。
-2. **手动安装 / Manual Install**：从 [Releases](https://github.com/hcxmmx/STS2-TomAndJerrySkin/releases/latest) 下载 `Hcxmmx_TomAndJerry_Skin-v1.0.0.zip`，退出游戏后解压，将整个 `Hcxmmx_TomAndJerry_Skin` 文件夹放入游戏目录下的 `mods/` 文件夹中并在游戏内启用。
+2. **手动安装 / Manual Install**：从 [Releases](https://github.com/hcxmmx/STS2-TomAndJerrySkin/releases/latest) 下载最新的 `Hcxmmx_TomAndJerry_Skin-*.zip` 压缩包，退出游戏后解压，将整个 `Hcxmmx_TomAndJerry_Skin` 文件夹放入游戏目录下的 `mods/` 文件夹中并在游戏内启用。
    > 手动版与创意工坊版请只保留一种，避免同 ID 冲突。
 
 ---

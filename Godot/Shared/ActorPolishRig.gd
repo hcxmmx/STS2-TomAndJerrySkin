@@ -142,6 +142,7 @@ var _polish_material: ShaderMaterial
 var _is_tom := false
 var _char_height := 180.0
 var _polish_enabled := true
+var _is_idle := false
 var _frozen := false
 var _time := 0.0
 var _flash_timer := 0.0
@@ -150,6 +151,20 @@ var _flash_peak := 0.0
 var _parry_timer := 0.0
 var _parry_dur := 0.18
 var _parry_peak := 0.0
+
+var _last_slices_draws: Array = []
+var _last_slices_idle := false
+var _last_slices_polish := true
+var _was_glint_active := false
+
+var _u_polish := -1.0
+var _u_is_tom := -1.0
+var _u_facing := 0.0
+var _u_height := -1.0
+var _u_flash := -1.0
+var _u_parry := -1.0
+var _u_glint := -1.0
+var _u_time := -1.0
 
 
 static func _ensure_shaders() -> void:
@@ -279,19 +294,33 @@ func set_cycle_time(abs_time: float) -> void:
 	var offset := (GLINT_PERIOD * 0.5) if _is_tom else 0.0
 	_time = fmod(offset + maxf(abs_time, 0.0), 420.0)
 	_sync_uniforms()
-	if _sword_glint_fx != null and not _sword_glint_fx.sword_part.is_empty():
+	var glint_now := _is_idle and _polish_enabled and (fposmod(_time, GLINT_PERIOD) / GLINT_PERIOD) < GLINT_ACTIVE_RATIO
+	if (glint_now or _was_glint_active) and _sword_glint_fx != null and not _sword_glint_fx.sword_part.is_empty():
 		_sword_glint_fx.queue_redraw()
+		if _sword_drawer != null:
+			_sword_drawer.queue_redraw()
+	_was_glint_active = glint_now
 
 
 func step_visuals(delta: float) -> void:
-	_time = fmod(_time + delta, 420.0)
-	if _flash_timer > 0.0:
+	var had_flash := _flash_timer > 0.0
+	var had_parry := _parry_timer > 0.0
+	var glint_now := false
+	if _is_idle and _polish_enabled:
+		_time = fmod(_time + delta, 420.0)
+		glint_now = (fposmod(_time, GLINT_PERIOD) / GLINT_PERIOD) < GLINT_ACTIVE_RATIO
+	if had_flash:
 		_flash_timer = maxf(_flash_timer - delta, 0.0)
-	if _parry_timer > 0.0:
+	if had_parry:
 		_parry_timer = maxf(_parry_timer - delta, 0.0)
-	_sync_uniforms()
-	if _sword_glint_fx != null and not _sword_glint_fx.sword_part.is_empty():
+	var glint_transition := glint_now != _was_glint_active
+	if had_flash or had_parry or glint_now or glint_transition:
+		_sync_uniforms()
+	if (glint_now or glint_transition) and _sword_glint_fx != null and not _sword_glint_fx.sword_part.is_empty():
 		_sword_glint_fx.queue_redraw()
+		if _sword_drawer != null:
+			_sword_drawer.queue_redraw()
+	_was_glint_active = glint_now
 
 
 func _process(delta: float) -> void:
@@ -315,9 +344,16 @@ func _rebuild_draw_slices() -> void:
 	if actor_ref == null or _back_drawer == null:
 		return
 	var frame_draws: Array = actor_ref.frame_draws
-	var geom: Dictionary = actor_ref.geometry
 	var clip := str(actor_ref.current_clip)
 	var is_idle := (clip in TOM_IDLE_CLIPS) if _is_tom else (clip in JERRY_IDLE_CLIPS)
+	if is_idle == _last_slices_idle and _polish_enabled == _last_slices_polish and is_same(frame_draws, _last_slices_draws):
+		return
+	_last_slices_idle = is_idle
+	_last_slices_polish = _polish_enabled
+	_last_slices_draws = frame_draws
+	_is_idle = is_idle
+
+	var geom: Dictionary = actor_ref.geometry
 	var sword_key := TOM_SWORD_KEY if _is_tom else JERRY_SWORD_KEY
 
 	var sword_idx := -1
@@ -361,17 +397,36 @@ func _sync_uniforms() -> void:
 	elif actor_ref != null:
 		facing_sign = -1.0 if actor_ref.scale.x < 0.0 else 1.0
 
-	_polish_material.set_shader_parameter("u_polish_enabled", 1.0 if _polish_enabled else 0.0)
-	_polish_material.set_shader_parameter("u_is_tom", 1.0 if _is_tom else 0.0)
-	_polish_material.set_shader_parameter("u_facing", facing_sign)
-	_polish_material.set_shader_parameter("u_char_height", _char_height)
-	_polish_material.set_shader_parameter("u_flash", flash_val)
-	_polish_material.set_shader_parameter("u_parry_glint", parry_val)
+	var p_on := 1.0 if _polish_enabled else 0.0
+	var tom_val := 1.0 if _is_tom else 0.0
+	if p_on != _u_polish:
+		_polish_material.set_shader_parameter("u_polish_enabled", p_on)
+		_u_polish = p_on
+	if tom_val != _u_is_tom:
+		_polish_material.set_shader_parameter("u_is_tom", tom_val)
+		if _sword_material != null:
+			_sword_material.set_shader_parameter("u_is_tom", tom_val)
+		_u_is_tom = tom_val
+	if facing_sign != _u_facing:
+		_polish_material.set_shader_parameter("u_facing", facing_sign)
+		_u_facing = facing_sign
+	if _char_height != _u_height:
+		_polish_material.set_shader_parameter("u_char_height", _char_height)
+		_u_height = _char_height
+	if flash_val != _u_flash:
+		_polish_material.set_shader_parameter("u_flash", flash_val)
+		_u_flash = flash_val
+	if parry_val != _u_parry:
+		_polish_material.set_shader_parameter("u_parry_glint", parry_val)
+		_u_parry = parry_val
 
 	if _sword_material != null:
-		_sword_material.set_shader_parameter("u_glint_enabled", 1.0 if _polish_enabled else 0.0)
-		_sword_material.set_shader_parameter("u_is_tom", 1.0 if _is_tom else 0.0)
-		_sword_material.set_shader_parameter("u_time", _time)
+		if p_on != _u_glint:
+			_sword_material.set_shader_parameter("u_glint_enabled", p_on)
+			_u_glint = p_on
+		if _time != _u_time:
+			_sword_material.set_shader_parameter("u_time", _time)
+			_u_time = _time
 
 	if _sword_glint_fx != null:
 		_sword_glint_fx.enabled = _polish_enabled

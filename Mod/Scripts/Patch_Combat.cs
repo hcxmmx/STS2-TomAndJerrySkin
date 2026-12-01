@@ -7,6 +7,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -63,12 +64,29 @@ internal static class CombatRegistry
         return null;
     }
 
-    public static bool HasActiveSkinInCombat()
+    public static bool HasActiveSkinInCombat() => HasActiveJerryInCombat() || HasActiveTomInCombat();
+
+    public static bool HasActiveJerryInCombat()
     {
         if (TomJerryGlobals.IsInShop) return false;
         Cleanup();
         foreach (var kv in Creatures)
         {
+            if (!TomJerryGlobals.IsTargetNecrobinder(kv.Key)) continue;
+            var root = FindActorRoot(kv.Value);
+            if (root != null && GodotObject.IsInstanceValid(root) && root.IsVisibleInTree())
+                return true;
+        }
+        return false;
+    }
+
+    public static bool HasActiveTomInCombat()
+    {
+        if (TomJerryGlobals.IsInShop) return false;
+        Cleanup();
+        foreach (var kv in Creatures)
+        {
+            if (!TomJerryGlobals.IsOsty(kv.Key)) continue;
             var root = FindActorRoot(kv.Value);
             if (root != null && GodotObject.IsInstanceValid(root) && root.IsVisibleInTree())
                 return true;
@@ -124,22 +142,15 @@ internal static class NCreature_Ready_TomJerry_Patch
         if (visuals == null) return;
 
         bool isJerry = TomJerryGlobals.IsTargetNecrobinder(entity);
-        bool isTom = TomJerryGlobals.IsOsty(entity);
+        bool isTom = TomJerryGlobals.IsOsty(entity) && SkinChangerCompat.ShouldReplaceOsty();
         if (!isJerry && !isTom) return;
+
+        TomJerryGlobals.EnsureWarmupStarted(__instance);
 
         string rootName = isJerry ? TomJerryGlobals.JerryRootName : TomJerryGlobals.TomRootName;
         if (visuals.HasNode(rootName)) return;
 
         var originalBody = visuals.GetNodeOrNull<Node2D>("%Visuals");
-        if (originalBody != null)
-        {
-            // Keep Spine running invisibly so STS2 Form VFX and facing sign updates still work.
-            originalBody.Show();
-            var transparent = originalBody.Modulate;
-            transparent.A = 0.0f;
-            originalBody.Modulate = transparent;
-        }
-
         bool audioEnabled = !NonInteractiveMode.IsActive;
         var root = TomJerryGlobals.AttachCombatActor(
             visuals,
@@ -152,8 +163,25 @@ internal static class NCreature_Ready_TomJerry_Patch
 
         if (root == null) return;
 
-        root.Call("set_global_speed", TomJerryGlobals.CurrentPlaybackSpeed);
-        root.Call("set_sfx_volume", TomJerryGlobals.CurrentSfxLinearVolume);
+        if (originalBody != null)
+        {
+            // Keep Spine running invisibly so STS2 Form VFX and facing sign updates still work.
+            originalBody.Show();
+            var transparent = originalBody.Modulate;
+            transparent.A = 0.0f;
+            originalBody.Modulate = transparent;
+        }
+
+        var initSpeed = TomJerryGlobals.CurrentPlaybackSpeed;
+        var initVol = TomJerryGlobals.CurrentSfxLinearVolume;
+        float lastFacingSign = GodObjValidSign(originalBody);
+        float lastSpeed = initSpeed;
+        float lastSfxVol = initVol;
+
+        root.Call("set_global_speed", initSpeed);
+        root.Call("set_sfx_volume", initVol);
+        if (lastFacingSign != 0f)
+            root.Call("set_facing", lastFacingSign);
         if (isJerry)
         {
             LowHealthBinder.Bind(entity, root);
@@ -180,16 +208,29 @@ internal static class NCreature_Ready_TomJerry_Patch
                 syncTimer.QueueFree();
                 return;
             }
-            if (GodotObject.IsInstanceValid(originalBody))
+            float sign = GodObjValidSign(originalBody);
+            if (sign != 0f && Mathf.Abs(sign - lastFacingSign) > 0.001f)
             {
-                float sign = Mathf.Sign(originalBody!.Scale.X);
-                if (sign != 0f)
-                    root.Call("set_facing", sign);
+                lastFacingSign = sign;
+                root.Call("set_facing", sign);
             }
-            root.Call("set_global_speed", TomJerryGlobals.CurrentPlaybackSpeed);
-            root.Call("set_sfx_volume", TomJerryGlobals.CurrentSfxLinearVolume);
+            float spd = TomJerryGlobals.CurrentPlaybackSpeed;
+            if (Mathf.Abs(spd - lastSpeed) > 0.001f)
+            {
+                lastSpeed = spd;
+                root.Call("set_global_speed", spd);
+            }
+            float vol = TomJerryGlobals.CurrentSfxLinearVolume;
+            if (Mathf.Abs(vol - lastSfxVol) > 0.001f)
+            {
+                lastSfxVol = vol;
+                root.Call("set_sfx_volume", vol);
+            }
         };
     }
+
+    private static float GodObjValidSign(Node2D? node) =>
+        (node != null && GodotObject.IsInstanceValid(node)) ? Mathf.Sign(node.Scale.X) : 0f;
 }
 
 [HarmonyPatch(typeof(NCreature), nameof(NCreature.SetAnimationTrigger))]
@@ -265,20 +306,42 @@ internal static class CombatManager_EndCombatInternal_TomJerry_Patch
     }
 }
 
+internal static class SfxSuppressHelper
+{
+    public static bool ShouldSuppress(string? sfx)
+    {
+        if (string.IsNullOrEmpty(sfx))
+            return false;
+        if (string.Equals(sfx, "event:/sfx/characters/necrobinder/necrobinder_select", StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (sfx.StartsWith("event:/sfx/characters/necrobinder/", StringComparison.OrdinalIgnoreCase))
+            return CombatRegistry.HasActiveJerryInCombat();
+        if (sfx.StartsWith("event:/sfx/characters/osty/", StringComparison.OrdinalIgnoreCase))
+            return CombatRegistry.HasActiveTomInCombat();
+        return false;
+    }
+}
+
 [HarmonyPatch(typeof(SfxCmd), nameof(SfxCmd.Play), new[] { typeof(string), typeof(float) })]
 internal static class SfxCmd_Play_SuppressOriginal_TomJerry_Patch
 {
-    private static bool Prefix(string sfx)
-    {
-        if (string.IsNullOrEmpty(sfx))
-            return true;
-        if (string.Equals(sfx, "event:/sfx/characters/necrobinder/necrobinder_select", StringComparison.OrdinalIgnoreCase))
-            return false;
-        if (!CombatRegistry.HasActiveSkinInCombat())
-            return true;
-        if (sfx.StartsWith("event:/sfx/characters/necrobinder/", StringComparison.OrdinalIgnoreCase) ||
-            sfx.StartsWith("event:/sfx/characters/osty/", StringComparison.OrdinalIgnoreCase))
-            return false;
-        return true;
-    }
+    private static bool Prefix(string sfx) => !SfxSuppressHelper.ShouldSuppress(sfx);
+}
+
+[HarmonyPatch(typeof(SfxCmd), nameof(SfxCmd.PlayDeath), new[] { typeof(MonsterModel) })]
+internal static class SfxCmd_PlayDeath_Monster_SuppressOriginal_TomJerry_Patch
+{
+    private static bool Prefix(MonsterModel? monster) => !SfxSuppressHelper.ShouldSuppress(monster?.DeathSfx);
+}
+
+[HarmonyPatch(typeof(SfxCmd), nameof(SfxCmd.PlayDeath), new[] { typeof(Player) })]
+internal static class SfxCmd_PlayDeath_Player_SuppressOriginal_TomJerry_Patch
+{
+    private static bool Prefix(Player? player) => !SfxSuppressHelper.ShouldSuppress(player?.Character?.DeathSfx);
+}
+
+[HarmonyPatch(typeof(SfxCmd), nameof(SfxCmd.PlayDamage), new[] { typeof(MonsterModel), typeof(int) })]
+internal static class SfxCmd_PlayDamage_Monster_SuppressOriginal_TomJerry_Patch
+{
+    private static bool Prefix(MonsterModel? monster) => !SfxSuppressHelper.ShouldSuppress(monster?.TakeDamageSfx);
 }

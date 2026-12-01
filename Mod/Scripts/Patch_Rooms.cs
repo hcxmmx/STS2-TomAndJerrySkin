@@ -31,8 +31,10 @@ internal static class RoomVisualHelper
         return outer;
     }
 
-    public static void SetRestOriginalAlpha(Control container, float alpha)
+    public static void SetRestOriginalAlpha(Control container, float alpha, bool includeNecro = true, bool includeOsty = true)
     {
+        if (!includeNecro && !includeOsty)
+            return;
         foreach (Node child in container.GetChildren())
         {
             if (child.Name.ToString().StartsWith("TomJerryCamp", StringComparison.Ordinal))
@@ -41,10 +43,10 @@ internal static class RoomVisualHelper
             var osty = child.GetNodeOrNull<CanvasItem>("Osty");
             if (necro != null || osty != null)
             {
-                if (necro != null) necro.Modulate = new Color(1f, 1f, 1f, alpha);
-                if (osty != null) osty.Modulate = new Color(1f, 1f, 1f, alpha);
+                if (includeNecro && necro != null) necro.Modulate = new Color(1f, 1f, 1f, alpha);
+                if (includeOsty && osty != null) osty.Modulate = new Color(1f, 1f, 1f, alpha);
             }
-            else if (child is CanvasItem canvasItem)
+            else if (child is CanvasItem canvasItem && (alpha > 0.5f || (includeNecro && includeOsty)))
             {
                 canvasItem.Modulate = new Color(1f, 1f, 1f, alpha);
             }
@@ -253,23 +255,32 @@ internal static class NRestSiteRoom_Ready_TomJerry_Patch
             var container = __instance.GetNodeOrNull<Control>($"BgContainer/Character_{i + 1}");
             if (container == null) continue;
 
-            RoomVisualHelper.SetRestOriginalAlpha(container, 0f);
+            bool replaceOsty = SkinChangerCompat.ShouldReplaceOsty();
             float facing = (i % 2 == 1) ? -1f : 1f;
 
             string tomName = $"TomJerryCampTom_{i}";
             var tomNode = container.GetNodeOrNull<Node2D>(tomName);
-            if (tomNode == null)
+            if (replaceOsty)
             {
-                tomNode = TomJerryGlobals.AttachCombatActor(
-                    container, tomName, "tom", TomJerryGlobals.RestTomScale, 0f, false, false);
+                if (tomNode == null)
+                {
+                    tomNode = TomJerryGlobals.AttachCombatActor(
+                        container, tomName, "tom", TomJerryGlobals.RestTomScale, 0f, false, false);
+                }
+                if (tomNode != null)
+                {
+                    tomNode.Position = i < 2
+                        ? new Vector2(-200f * facing, 215f)
+                        : new Vector2(185f * facing, 110f);
+                    tomNode.Call("set_facing", facing);
+                    tomNode.Call("start_rest_loop", "fencer_tom_idle", RoomVisualHelper.BuildSnackGroups(TomSnackGroups), 2.2f, 5.2f);
+                }
             }
-            if (tomNode != null)
+            else if (tomNode != null)
             {
-                tomNode.Position = i < 2
-                    ? new Vector2(-200f * facing, 215f)
-                    : new Vector2(185f * facing, 110f);
-                tomNode.Call("set_facing", facing);
-                tomNode.Call("start_rest_loop", "fencer_tom_idle", RoomVisualHelper.BuildSnackGroups(TomSnackGroups), 2.2f, 5.2f);
+                container.RemoveChild(tomNode);
+                tomNode.QueueFree();
+                tomNode = null;
             }
 
             string jerryName = $"TomJerryCampJerry_{i}";
@@ -285,6 +296,12 @@ internal static class NRestSiteRoom_Ready_TomJerry_Patch
                 jerryNode.Call("set_facing", facing);
                 jerryNode.Call("start_rest_loop", "jerry_idle", RoomVisualHelper.BuildSnackGroups(JerrySnackGroups), 1.5f, 4.0f);
             }
+
+            RoomVisualHelper.SetRestOriginalAlpha(
+                container,
+                0f,
+                includeNecro: jerryNode != null,
+                includeOsty: replaceOsty && tomNode != null);
         }
     }
 }
@@ -314,9 +331,15 @@ internal static class NRestSiteRoom_ExitTree_TomJerry_Patch
         {
             var container = __instance.GetNodeOrNull<Control>($"BgContainer/Character_{i + 1}");
             if (container == null) continue;
-            RoomVisualHelper.SetRestOriginalAlpha(container, 1f);
-            container.GetNodeOrNull<Node>($"TomJerryCampTom_{i}")?.QueueFree();
-            container.GetNodeOrNull<Node>($"TomJerryCampJerry_{i}")?.QueueFree();
+            var existingTom = container.GetNodeOrNull<Node>($"TomJerryCampTom_{i}");
+            var existingJerry = container.GetNodeOrNull<Node>($"TomJerryCampJerry_{i}");
+            RoomVisualHelper.SetRestOriginalAlpha(
+                container,
+                1f,
+                includeNecro: existingJerry != null,
+                includeOsty: existingTom != null);
+            existingTom?.QueueFree();
+            existingJerry?.QueueFree();
         }
     }
 }

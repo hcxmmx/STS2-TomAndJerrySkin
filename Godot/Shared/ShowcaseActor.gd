@@ -3,6 +3,7 @@ extends Node2D
 signal sequence_finished(stage: String)
 
 const TIME_EPSILON := 1e-12
+const POSE_FPS := 30.0
 
 static var textures: Dictionary = {}
 static var normal_material: ShaderMaterial
@@ -38,6 +39,10 @@ var frame_draws: Array = []
 var _tx_back_root: Node2D
 var _char_root: Node2D
 var _tx_front_root: Node2D
+var _last_char_clip := ""
+var _last_char_frame := -1
+var _last_tx_frame := -1
+var _last_tx_active := false
 
 
 static func _ensure_materials() -> void:
@@ -158,6 +163,8 @@ func play_clip(clip_name: String, loop := true, show_tx := true) -> void:
 		_start_tx_idle()
 	else:
 		_stop_tx()
+	_last_char_frame = -1
+	_last_tx_frame = -1
 	refresh_pose()
 
 
@@ -216,31 +223,43 @@ func _advance(delta: float) -> void:
 	if tx_active and not tx_anim.is_empty() and tx_duration > 0.0:
 		tx_clock = fmod(tx_clock + delta, tx_duration)
 
+	var char_frame := maxi(0, int(floor(char_clock * POSE_FPS + 0.0001)))
+	var tx_frame := maxi(0, int(floor(tx_clock * POSE_FPS + 0.0001))) if tx_active else -1
+	if current_clip == _last_char_clip and char_frame == _last_char_frame and tx_active == _last_tx_active and tx_frame == _last_tx_frame:
+		return
 	refresh_pose()
 
 
 func refresh_pose() -> void:
 	if char_catalog.is_empty() or char_anim.is_empty():
 		return
-	var char_draws := _evaluate_skeleton(char_catalog, char_anim, char_clock, char_children_map)
-	frame_draws = char_draws
-	_render_runs_to(_char_root, char_draws, char_geometry)
+	var char_frame := maxi(0, int(floor(char_clock * POSE_FPS + 0.0001)))
+	var tx_frame := maxi(0, int(floor(tx_clock * POSE_FPS + 0.0001))) if tx_active else -1
+	if current_clip != _last_char_clip or char_frame != _last_char_frame:
+		var char_draws := _evaluate_skeleton(char_catalog, char_anim, char_clock, char_children_map)
+		frame_draws = char_draws
+		_render_runs_to(_char_root, char_draws, char_geometry)
+		_last_char_clip = current_clip
+		_last_char_frame = char_frame
 
 	if tx_active and not tx_catalog.is_empty() and not tx_anim.is_empty():
-		var empty_map: Array = []
-		var tx_draws := _evaluate_skeleton(tx_catalog, tx_anim, tx_clock, empty_map)
-		var back_draws: Array = []
-		var front_draws: Array = []
-		for d: Dictionary in tx_draws:
-			var s_idx := int(d.slot_index)
-			if juese_slot_index >= 0 and s_idx > juese_slot_index:
-				front_draws.append(d)
-			elif juese_slot_index >= 0 and s_idx < juese_slot_index:
-				back_draws.append(d)
-			elif juese_slot_index < 0:
-				front_draws.append(d)
-		_render_runs_to(_tx_back_root, back_draws, tx_geometry)
-		_render_runs_to(_tx_front_root, front_draws, tx_geometry)
+		if not _last_tx_active or tx_frame != _last_tx_frame:
+			var empty_map: Array = []
+			var tx_draws := _evaluate_skeleton(tx_catalog, tx_anim, tx_clock, empty_map)
+			var back_draws: Array = []
+			var front_draws: Array = []
+			for d: Dictionary in tx_draws:
+				var s_idx := int(d.slot_index)
+				if juese_slot_index >= 0 and s_idx > juese_slot_index:
+					front_draws.append(d)
+				elif juese_slot_index >= 0 and s_idx < juese_slot_index:
+					back_draws.append(d)
+				elif juese_slot_index < 0:
+					front_draws.append(d)
+			_render_runs_to(_tx_back_root, back_draws, tx_geometry)
+			_render_runs_to(_tx_front_root, front_draws, tx_geometry)
+			_last_tx_frame = tx_frame
+	_last_tx_active = tx_active
 
 
 func _curve(curve: Variant, percent: float) -> float:
@@ -574,22 +593,34 @@ func _evaluate_skeleton(cat: Dictionary, anim: Dictionary, t: float, children_ma
 					children_map
 				)
 
-	var slots: Array = skeleton.slots.duplicate(true)
+	var skel_slots: Array = skeleton.slots
+	var slot_cnt := skel_slots.size()
+	var slot_att: Array = []
+	var slot_col: Array[Color] = []
+	var slot_blend := PackedInt32Array()
+	slot_att.resize(slot_cnt)
+	slot_col.resize(slot_cnt)
+	slot_blend.resize(slot_cnt)
+	for i in slot_cnt:
+		var s: Dictionary = skel_slots[i]
+		slot_att[i] = s.attachment
+		slot_col[i] = Color(str(s.color))
+		slot_blend[i] = int(s.get("blend", 0))
 	for timeline: Dictionary in anim.slots:
 		if timeline.frames.is_empty() or float(timeline.frames[0].time) > t + TIME_EPSILON:
 			continue
 		var value: Variant = _sample(timeline.frames, t)
-		var slot: Dictionary = slots[int(timeline.slot)]
+		var sidx := int(timeline.slot)
 		if int(timeline.type) == 0:
-			slot.attachment = value
+			slot_att[sidx] = value
 		else:
-			slot.color = Color(float(value[0]) / 255.0, float(value[1]) / 255.0, float(value[2]) / 255.0, float(value[3]) / 255.0).to_html()
+			slot_col[sidx] = Color(float(value[0]) / 255.0, float(value[1]) / 255.0, float(value[2]) / 255.0, float(value[3]) / 255.0)
 
-	var order: Array = range(slots.size())
+	var order: Array = range(slot_cnt)
 	for frame: Dictionary in anim.draw_order:
 		if float(frame.time) > t + TIME_EPSILON:
 			break
-		order = _order(slots.size(), frame.offsets)
+		order = _order(slot_cnt, frame.offsets)
 
 	var deforms: Dictionary = {}
 	for timeline: Dictionary in anim.get("deforms", []):
@@ -599,14 +630,14 @@ func _evaluate_skeleton(cat: Dictionary, anim: Dictionary, t: float, children_ma
 
 	var draws: Array = []
 	for index: int in order:
-		var slot: Dictionary = slots[index]
-		if slot.attachment == null or str(slot.attachment).is_empty():
+		var att_val: Variant = slot_att[index]
+		if att_val == null or str(att_val).is_empty():
 			continue
-		var key := str(index) + ":" + str(slot.attachment)
+		var key := str(index) + ":" + str(att_val)
 		if not cat.attachments.has(key):
 			continue
 		var item: Dictionary = cat.attachments[key]
-		var tint := Color(slot.color) * Color(item.color)
+		var tint := slot_col[index] * Color(item.color)
 		if tint.a <= 0.0:
 			continue
 		if not textures.has(item.texture):
@@ -633,7 +664,7 @@ func _evaluate_skeleton(cat: Dictionary, anim: Dictionary, t: float, children_ma
 			"points": points,
 			"color": tint,
 			"texture": textures[item.texture],
-			"blend": int(slot.get("blend", 0)),
+			"blend": slot_blend[index],
 		})
 	return draws
 

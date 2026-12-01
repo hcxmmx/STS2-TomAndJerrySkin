@@ -134,24 +134,12 @@ func snapshot_afterimage(trail_dx := -18.0, lifetime := 0.20, custom_tint = null
 		return
 
 	var base_tint: Color = custom_tint if custom_tint is Color else (Color(1.0, 0.82, 0.40, 0.45) if role == "tom" else Color(1.0, 0.68, 0.36, 0.52))
-	var copied_draws: Array = []
-	var offset_vec := Vector2(trail_dx, 0.0)
-	for part: Dictionary in src_draws:
-		var pts: PackedVector2Array = part.points.duplicate()
-		for i in pts.size():
-			pts[i] += offset_vec
-		copied_draws.append({
-			"key": part.key,
-			"points": pts,
-			"color": part.color,
-			"texture": part.texture,
-		})
-
 	var layer := _GhostLayer.new()
 	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.material = _premul_material
 	layer.geometry = src_geom
-	layer.draws = copied_draws
+	layer.draws = src_draws
+	layer.position.x = trail_dx
 	layer.modulate = base_tint
 	_ghost_root.add_child(layer)
 	_ghosts.append({
@@ -159,6 +147,7 @@ func snapshot_afterimage(trail_dx := -18.0, lifetime := 0.20, custom_tint = null
 		"age": 0.0,
 		"dur": maxf(lifetime, 0.05),
 		"start_a": base_tint.a,
+		"base_x": trail_dx,
 		"drift_x": trail_dx * 0.45,
 	})
 
@@ -283,7 +272,7 @@ func _process(delta: float) -> void:
 		if ratio >= 1.0:
 			node.queue_free()
 			continue
-		node.position.x = float(g.drift_x) * ratio
+		node.position.x = float(g.base_x) + float(g.drift_x) * ratio
 		var c := node.modulate
 		c.a = float(g.start_a) * pow(1.0 - ratio, 1.35)
 		node.modulate = c

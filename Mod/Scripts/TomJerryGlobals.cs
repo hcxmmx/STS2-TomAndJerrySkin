@@ -28,6 +28,7 @@ internal static class TomJerryGlobals
     public const string MerchantIdleClip = "jerry_idle_bf";
 
     public const string SelectStageScriptPath = "res://Hcxmmx_TomAndJerry_Skin/Shared/SelectStage.gd";
+    public const string WarmupScriptPath = "res://Hcxmmx_TomAndJerry_Skin/Shared/TomJerryWarmup.gd";
     public const string AvatarIconPath = "res://Hcxmmx_TomAndJerry_Skin/Shared/UI/avatar_icon.png";
     public const string AvatarOutlinePath = "res://Hcxmmx_TomAndJerry_Skin/Shared/UI/avatar_outline.png";
 
@@ -95,11 +96,40 @@ internal static class TomJerryGlobals
 
     private static GDScript? _cachedCombatActorScript;
     private static GDScript? _cachedSelectStageScript;
+    private static GDScript? _cachedWarmupScript;
+    private static bool _warmupStarted;
     private static Texture2D? _cachedAvatarIconTexture;
     private static Texture2D? _cachedAvatarOutlineTexture;
 
     public static Texture2D? AvatarIconTexture => _cachedAvatarIconTexture ??= LoadPckPngTexture(AvatarIconPath);
     public static Texture2D? AvatarOutlineTexture => _cachedAvatarOutlineTexture ??= LoadPckPngTexture(AvatarOutlinePath);
+
+    public static void EnsureWarmupStarted(Node? hostNode)
+    {
+        if (_warmupStarted || hostNode == null || !GodotObject.IsInstanceValid(hostNode))
+            return;
+        var root = hostNode.GetTree()?.Root;
+        if (root == null || !GodotObject.IsInstanceValid(root))
+            return;
+        if (root.HasNode("TomJerryWarmupNode"))
+        {
+            _warmupStarted = true;
+            return;
+        }
+        if (_cachedWarmupScript == null && ResourceLoader.Exists(WarmupScriptPath))
+            _cachedWarmupScript = ResourceLoader.Load<GDScript>(WarmupScriptPath);
+        if (_cachedWarmupScript == null)
+            return;
+        var node = _cachedWarmupScript.New().AsGodotObject() as Node;
+        if (node == null)
+        {
+            node = new Node();
+            node.SetScript(_cachedWarmupScript);
+        }
+        node.Name = "TomJerryWarmupNode";
+        _warmupStarted = true;
+        root.CallDeferred(Node.MethodName.AddChild, node);
+    }
 
     public static GDScript? LoadSelectStageScript()
     {

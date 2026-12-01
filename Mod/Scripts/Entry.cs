@@ -12,6 +12,7 @@ public class Entry
     {
         var harmony = new Harmony(TomJerryGlobals.HarmonyId);
         harmony.PatchAll(typeof(Entry).Assembly);
+        SkinChangerCompat.EnsurePreviewPatchApplied(harmony);
         ScriptManagerBridge.LookupScriptsInAssembly(typeof(Entry).Assembly);
         Log.Info("Tom & Jerry Skin Mod initialized successfully!");
     }
